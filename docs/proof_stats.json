@@ -1,0 +1,6 @@
+{
+  "_note": "Measured 2026-12-18 on 4 Assignment 1 submissions (prompt v2). The saved model outputs were deleted in a cleanup; these are the recorded results. Used by the architecture deck.",
+  "agreement": {"criteria": 20, "exact": 11, "within1": 19, "decision_flips": 0, "submissions": 4},
+  "gemini-3.1-flash-lite": {"text_pdfs": 3, "quotes": 15, "found": 15},
+  "gemini-3.8-flash": {"text_pdfs": 3, "quotes": 14, "found": 14}
+}

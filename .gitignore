@@ -1,0 +1,20 @@
+# Secrets
+.env
+
+# Student data (emails, phones) and generated results must never be committed
+data/input/*
+data/temp/*
+data/evidence/*
+data/output/*
+data/logs/*
+!data/*/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# Local database
+*.sqlite3

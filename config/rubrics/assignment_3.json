@@ -1,0 +1,84 @@
+{
+  "assignment": 3,
+  "title": "Synthesizing Research, Persona & User Journey",
+  "subtitle": "Submission Evaluation",
+  "evaluation_type": "Mentor Review - Presentation",
+  "individual": false,
+  "has_status": true,
+  "accept_min_good_or_above": 3,
+  "questions": [
+    {
+      "id": "q1",
+      "number": "1.1",
+      "area": "User Persona Clarity",
+      "question": "How clearly has the student identified and described the target user, including their goals, needs, behaviours and pain points?",
+      "considerations": [
+        "Is the target user clearly identified?",
+        "Is the persona relevant to the selected problem?",
+        "Are the user's background and context adequately described?",
+        "Are goals and needs specific?",
+        "Are behaviours and habits relevant to the problem?",
+        "Are pain points meaningfully represented?",
+        "Does the persona go beyond basic demographic information?"
+      ]
+    },
+    {
+      "id": "q2",
+      "number": "2.1",
+      "area": "User Understanding & Empathy",
+      "question": "How well does the persona reflect the user's real challenges, context and experiences related to the selected problem statement?",
+      "considerations": [
+        "Is the persona grounded in actual research?",
+        "Does it reflect real user experiences?",
+        "Are the challenges and frustrations relevant?",
+        "Does the persona demonstrate an understanding of the user's motivations and expectations?",
+        "Are assumptions and unsupported characteristics avoided?",
+        "Is the persona consistent with findings from previous assignments?"
+      ]
+    },
+    {
+      "id": "q3",
+      "number": "3.1",
+      "area": "User Journey Mapping",
+      "question": "How effectively has the student mapped the user's journey, including stages, actions, emotions, challenges and pain points?",
+      "considerations": [
+        "Are the journey stages logically arranged?",
+        "Does the journey represent the actual experience of the selected user?",
+        "Are actions and activities explained at each stage?",
+        "Are thoughts and emotions included?",
+        "Are challenges and difficulties identified at relevant stages?",
+        "Does the journey capture the experience from beginning to end?",
+        "Is there a logical connection between the stages?"
+      ]
+    },
+    {
+      "id": "q4",
+      "number": "4.1",
+      "area": "Pain Point Identification",
+      "question": "How well has the student identified meaningful pain points and opportunities for improvement throughout the user journey?",
+      "considerations": [
+        "Are pain points specific rather than generic?",
+        "Are they connected to particular journey stages?",
+        "Do they reflect actual user difficulties?",
+        "Are their underlying causes explored?",
+        "Are significant friction points identified?",
+        "Are opportunities for improvement derived from the identified pain points rather than randomly suggested?"
+      ]
+    },
+    {
+      "id": "q5",
+      "number": "5.1",
+      "area": "Problem Definition",
+      "question": "How clearly and effectively has the student defined the actual user problem using user needs and insights, without jumping to a solution?",
+      "considerations": [
+        "Is the actual user problem clearly articulated?",
+        "Does the definition reflect research and user insights?",
+        "Are user needs explicitly identified?",
+        "Does it address underlying difficulties rather than only surface symptoms?",
+        "Is the problem statement specific and focused?",
+        "Is it solution-neutral?",
+        "Is it consistent with the persona and user journey?"
+      ]
+    }
+  ]
+}

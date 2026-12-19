@@ -1,0 +1,77 @@
+{
+  "assignment": 1,
+  "title": "Introduction to Design Thinking",
+  "subtitle": "Observe Before You Solve",
+  "evaluation_type": "Mentor Review - Presentation",
+  "individual": false,
+  "has_status": true,
+  "accept_min_good_or_above": 3,
+  "questions": [
+    {
+      "id": "q1",
+      "number": "1.1",
+      "area": "User and Context",
+      "question": "How clearly has the student identified an everyday problem?",
+      "considerations": [
+        "Is the selected problem specific?",
+        "Is the user group clearly identified?",
+        "Is the situation in which the problem occurs explained?",
+        "Is the problem grounded in an actual everyday experience rather than a broad topic?"
+      ]
+    },
+    {
+      "id": "q2",
+      "number": "2.1",
+      "area": "Observation & Interviews",
+      "question": "How well has the student observed the context and interviews?",
+      "considerations": [
+        "Has the team observed the situation or context?",
+        "Have at least two relevant people been interviewed with permission?",
+        "Are the interview questions open-ended and non-leading?",
+        "Do the observations describe actual actions or events?",
+        "Is there evidence of genuine interaction with users?"
+      ]
+    },
+    {
+      "id": "q3",
+      "number": "3.1",
+      "area": "Evidence & Quotes",
+      "question": "How effectively has the student captured three evidence-based observations and two relevant quotes?",
+      "considerations": [
+        "Are three observations provided?",
+        "Are they specific and evidence-based?",
+        "Do they describe what was actually seen or heard?",
+        "Are two relevant, exact participant quotes included?",
+        "Are the quotes connected to the selected problem?",
+        "Are assumptions clearly distinguished from evidence?"
+      ]
+    },
+    {
+      "id": "q4",
+      "number": "4.1",
+      "area": "How Might We (HMW)",
+      "question": "How clearly has the student framed the problem and created a relevant \"How Might We\" question?",
+      "considerations": [
+        "Does the problem statement identify the user, need and reason it matters?",
+        "Is the problem statement solution-neutral?",
+        "Does the HMW question emerge logically from the identified problem?",
+        "Is the question open-ended enough to encourage different solutions?",
+        "Does it avoid suggesting a predetermined product or technology?"
+      ]
+    },
+    {
+      "id": "q5",
+      "number": "5.1",
+      "area": "Three Possible Solutions",
+      "question": "How creatively and effectively has the student sketched three different solutions addressing the identified problem?",
+      "considerations": [
+        "Are three different concepts presented?",
+        "Do they address the identified problem?",
+        "Are they meaningfully different rather than variations of the same idea?",
+        "Are the sketches understandable?",
+        "Is each concept briefly explained?",
+        "Have students avoided prematurely building a final solution?"
+      ]
+    }
+  ]
+}
