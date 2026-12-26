@@ -28,18 +28,8 @@ class EvaluationResult(BaseModel):
     alignment_note: str
     evidence_limitations: list[str]
     student_feedback: str = Field(min_length=20)
-    remark: str
     decision: Decision | None = None
     decision_reason: str | None = None
-
-    @field_validator("remark")
-    @classmethod
-    def _remark_length(cls, v: str) -> str:
-        words = len(v.split())
-        if not 3 <= words <= 8:  # "approximately 5-6 words"; allow some slack
-            raise ValueError(f"remark should be about 5-6 words, got {words}")
-        return v
-
 
 def check_against_rubric(result: EvaluationResult, rubric: Rubric) -> None:
     """Raise ValueError unless the result fits this assignment's rubric exactly."""

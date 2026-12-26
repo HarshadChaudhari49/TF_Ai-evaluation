@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Data out{% endblock %}
+{% block body %}
+<h1>Data out</h1>
+<p class="lead">Every file is built fresh from the database when you click, so it always matches what you see in Results. Files are also kept in <code>{{ folder }}\ui_exports</code>.</p>
+
+{% if not have_rows or not models %}
+<div class="empty"><p>{{ 'Load a submissions file first.' if not have_rows else 'There are no evaluations to export yet.' }}</p>
+  <a class="btn primary" href="{{ url_for('data' if not have_rows else 'run') }}">{{ 'Go to Data in' if not have_rows else 'Go to Run' }}</a></div>
+{% else %}
+<div class="exports">
+  <section>
+    <h2>Platform workbook</h2>
+    <p class="muted">The sheet to upload to the platform: one row per student, a rating for every question, the feedback, and Accepted / Re-submit. One model at a time.</p>
+    <form method="post" action="{{ url_for('make_export', kind='platform') }}">
+      <label>Model <select name="model">{% for m in models %}<option value="{{ m }}">{{ short_model(m) }}</option>{% endfor %}</select></label>
+      <button class="btn primary">Download platform workbook</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Evaluation log</h2>
+    <p class="muted">The working file for mentors: evidence quotes, reasons, flags, time and cost for each submission, and why any were skipped.</p>
+    <form method="post" action="{{ url_for('make_export', kind='log') }}">
+      <label>Model <select name="model">{% for m in models %}<option value="{{ m }}">{{ short_model(m) }}</option>{% endfor %}</select></label>
+      <button class="btn primary">Download evaluation log</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Accuracy report</h2>
+    <p class="muted">How closely each model agrees with the mentors: exact matches, within one level, Accept / Re-submit agreement, and cost.</p>
+    {% if have_manual %}
+    <form method="post" action="{{ url_for('make_export', kind='accuracy') }}">
+      {% for m in models %}<label class="choice"><input type="checkbox" name="model" value="{{ m }}" checked> {{ short_model(m) }}</label>{% endfor %}
+      <button class="btn primary">Download accuracy report</button>
+    </form>
+    {% else %}<p class="needs">Add mentor grades on <a href="{{ url_for('data') }}">Data in</a> first.</p>{% endif %}
+  </section>
+
+  <section>
+    <h2>Mentor vs models</h2>
+    <p class="muted">One workbook with the mentor's grades and each model's side by side, plus summary, time and cost.</p>
+    {% if have_manual %}
+    <form method="post" action="{{ url_for('make_export', kind='comparison') }}">
+      {% for m in models %}<label class="choice"><input type="checkbox" name="model" value="{{ m }}" checked> {{ short_model(m) }}</label>{% endfor %}
+      <button class="btn primary">Download comparison</button>
+    </form>
+    {% else %}<p class="needs">Add mentor grades on <a href="{{ url_for('data') }}">Data in</a> first.</p>{% endif %}
+  </section>
+</div>
+{% endif %}
+{% endblock %}

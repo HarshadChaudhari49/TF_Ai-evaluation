@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import strip, decision with context %}
+{% block title %}Mentor review{% endblock %}
+{% block body %}
+<h1>Mentor review</h1>
+<p class="lead">Submissions the checks flagged, or where the models disagree. Open one, compare the answers, and confirm or correct it. Your correction is saved on its own; the AI's answer is never overwritten.</p>
+
+<div class="tabs" role="tablist">
+  <a role="tab" href="{{ url_for('review', tab='todo') }}" {% if tab == 'todo' %}aria-selected="true"{% endif %}>To review <b>{{ todo }}</b></a>
+  <a role="tab" href="{{ url_for('review', tab='done') }}" {% if tab == 'done' %}aria-selected="true"{% endif %}>Reviewed <b>{{ done }}</b></a>
+</div>
+
+{% if not shown %}
+<div class="empty">
+  {% if tab == 'todo' %}<p>{{ 'Nothing is waiting for a mentor. Every flagged submission has been reviewed.' if done else 'Nothing is waiting for a mentor yet. Flagged submissions appear here after a run.' }}</p>
+  {% else %}<p>No reviews have been saved yet.</p>{% endif %}
+</div>
+{% else %}
+<ol class="queue">
+  {% for s in shown %}
+  {% set qs = questions(s.assignment) %}
+  <li>
+    <div class="q-main">
+      <a href="{{ url_for('detail', key=s.key, next=url_for('review', tab=tab)) }}#review"><b>{{ s.student or '(no name)' }}</b></a>
+      <small>A{{ s.assignment }} · {{ s.team or 'No team name' }} · {{ s.ps }}</small>
+      <ul class="why">
+        {% if tab == 'todo' %}{% for w in why(s) %}<li>{{ w }}</li>{% endfor %}
+        {% else %}<li>{{ s.review.reviewer or 'A mentor' }} · {{ s.review.at }}{% if s.review.note %} · “{{ s.review.note[:90] }}”{% endif %}</li>{% endif %}
+      </ul>
+    </div>
+    <div class="q-strips">
+      {% if s.manual %}<span class="who-s">Mentor</span>{{ strip(s.ratings('manual'), qs) }}{% endif %}
+      {% for m in s.results %}<span class="who-s">{{ short_model(m) }}</span>{{ strip(s.ratings(m), qs, s.ratings('manual')) }}{{ decision(s.decision(m)) }}{% endfor %}
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% endif %}
+{% endblock %}

@@ -10,13 +10,13 @@ def test_three_official_rubrics_are_available_and_valid():
     assert available_assignments() == [1, 2, 3]
     for n in (1, 2, 3):
         r = load_rubric(n)
-        assert len(r.questions) == 5
+        assert len(r.questions) == (4 if n == 3 else 5)  # A3: User Journey Mapping is not rated
         assert all(q.considerations for q in r.questions)
 
 
-def test_assignment_2_is_individual_and_its_decision_is_advisory():
+def test_assignment_2_is_team_work_and_its_form_has_a_status_field():
     r = load_rubric(2)
-    assert r.individual and r.has_status and not r.status_is_official and r.accept_min_good_or_above == 3
+    assert not r.individual and r.has_status and r.status_is_official and r.accept_min_good_or_above == 3
     assert not load_rubric(1).individual and load_rubric(1).has_status and load_rubric(1).status_is_official
 
 
@@ -24,7 +24,7 @@ def test_official_wording_is_exact():
     assert load_rubric(1).questions[3].question == (
         'How clearly has the student framed the problem and created a relevant "How Might We" question?'
     )
-    assert load_rubric(3).questions[4].area == "Problem Definition"
+    assert load_rubric(3).questions[3].area == "Pain Point Identification"  # 4 questions in the new rubric
 
 
 def test_rating_scale_uses_needs_improvement():

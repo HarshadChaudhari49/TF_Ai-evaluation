@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import strip, legend with context %}
+{% block title %}Home{% endblock %}
+{% block body %}
+<h1>{% if subs %}{{ subs|length }} submissions, {{ flagged|length }} waiting for a mentor{% else %}Nothing is loaded yet{% endif %}</h1>
+
+<section class="next">
+  <p>{{ nxt[2] }}</p>
+  <a class="btn primary" href="{{ nxt[1] }}">{{ nxt[0] }}</a>
+</section>
+
+{% if job and job.state in ('running','stopping') %}
+<div class="notice info">A run is going: {{ job.done }} of {{ job.total }} finished. <a href="{{ url_for('run') }}">Open the run</a></div>
+{% endif %}
+
+{% if subs %}
+<section class="board">
+  <h2>Where the work stands</h2>
+  <table class="plain">
+    <thead><tr><th>Assignment</th><th class="num">Submissions</th>{% for m in models %}<th class="num">{{ short_model(m) }} evaluated</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for b in board %}
+      <tr><td>Assignment {{ b.a }}</td><td class="num">{{ b.n }}</td>
+        {% for m in models %}<td class="num">{{ b.done[m] }}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <ul class="facts">
+    <li><b>{{ reviewed }}</b> reviewed by a mentor</li>
+    <li><b>{{ manual }}</b> mentor grades loaded for comparison</li>
+    <li><b>{{ failed|length }}</b> could not be evaluated{% if failed %} — <a href="{{ url_for('results', f='failed') }}">see why</a>{% endif %}</li>
+  </ul>
+</section>
+<section>
+  <h2>How to read the colours</h2>
+  <p class="muted">Each submission shows one box per rubric question. Wherever you see boxes, this is what they mean.</p>
+  {{ legend() }}
+</section>
+{% endif %}
+{% endblock %}

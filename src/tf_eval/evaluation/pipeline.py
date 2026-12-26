@@ -5,6 +5,7 @@ Fetcher and evaluator are injectable so the flow can be tested without network o
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -18,10 +19,13 @@ from tf_eval.evaluation.prompt_builder import PROMPT_VERSION, ProblemContext, bu
 from tf_eval.evaluation.schema import EvaluationResult, check_against_rubric
 from tf_eval.identity.assignments import assignment_number
 from tf_eval.identity.submission_key import submission_key
+from tf_eval.identity.team import usable_team_name
 from tf_eval.importing import columns as C
 from tf_eval.importing.excel_reader import SourceRow
-from tf_eval.knowledge.rubric import GOOD_OR_ABOVE, RubricNotSupplied, load_rubric
+from tf_eval.knowledge.problem_bank import ProblemBank
+from tf_eval.knowledge.rubric import GOOD_OR_ABOVE, RUBRIC_SET, RubricNotSupplied, load_rubric
 from tf_eval.qc.evidence_check import check_quotes, pdf_text
+from tf_eval.store import Store
 
 EVALUATED, SKIPPED, FAILED = "evaluated", "skipped", "failed"
 MIN_TEXT_FOR_CHECK = 500  # below this the PDF is mostly pictures; quotes cannot be text-verified
@@ -72,17 +76,39 @@ def compute_flags(outcome: RowOutcome, has_status: bool, threshold: int | None) 
     return flags
 
 
-def _cache_path(cache_dir: Path, assignment: int, key: str, model: str) -> Path:
-    return cache_dir / f"a{assignment}_{key}_{model}_{PROMPT_VERSION}.json"
+def _fingerprint(system_prompt: str, task: str) -> str:
+    """A short code for everything the model is given except the student's PDF: the general instructions, the rubric and brief,
+    the problem description, the student's year, the team name and the feedback style. If any of it changes, a result saved
+    earlier is no longer valid and the submission is evaluated again."""
+    return hashlib.sha1((system_prompt + "\x1f" + task).encode("utf-8")).hexdigest()[:12]
 
 
-def evaluate_row(
+def _cache_path(cache_dir: Path, assignment: int, key: str, model: str, fingerprint: str) -> Path:
+    return cache_dir / f"a{assignment}_{key}_{model}_{PROMPT_VERSION}_p{fingerprint}.json"
+
+
+def evaluate_row(row: SourceRow, *, store: Store | None = None, **kwargs) -> RowOutcome:
+    """Evaluate one submission. With a store, results live in the database and every skip or failure is recorded with its
+    reason; without one, results are cached as JSON files in cache_dir (used by tests and older scripts)."""
+    if store is None:
+        return _evaluate_row(row, **kwargs)
+    key = submission_key(row).digest
+    store.upsert_submission(row, key, assignment_number(row.get(C.SUBMISSION_NAME)))
+    out = _evaluate_row(row, store=store, **kwargs)
+    if not out.cached:
+        store.record_attempt(out.key, "evaluate", out.status, out.note, kwargs.get("model"))
+    return out
+
+
+def _evaluate_row(
     row: SourceRow,
     *,
     model: str,
     system_prompt: str,
-    cache_dir: Path,
+    cache_dir: Path | None = None,
+    store: Store | None = None,
     force: bool = False,
+    problem_bank: ProblemBank | None = None,
     fetcher: Callable[[str], FetchResult] = fetch_public,
     evaluator: Callable[..., tuple[EvaluationResult, Usage]] = evaluate_pdf,
 ) -> RowOutcome:
@@ -103,9 +129,19 @@ def evaluate_row(
         out.note = "no link in the submission"
         return out
 
-    cache = _cache_path(cache_dir, num, out.key, model)
-    if cache.exists() and not force:
-        data = json.loads(cache.read_text(encoding="utf-8"))
+    description = problem_bank.describe(row.get(C.PS_NAME), row.get(C.PS_ID)) if problem_bank else None
+    ps_name = problem_bank.display_name(row.get(C.PS_NAME), row.get(C.PS_ID)) if problem_bank else row.get(C.PS_NAME)
+    task = build_task(rubric, ProblemContext(row.get(C.PS_ID), ps_name, description), usable_team_name(row.get(C.TEAM_NAME)),
+                      style_seed=out.key, cohort=row.get(C.COHORT))
+    ctx = _fingerprint(system_prompt, task)
+    cache = _cache_path(cache_dir, num, out.key, model, ctx) if cache_dir is not None else None
+    data = None
+    if not force:
+        if store is not None:
+            data = store.find_evaluation(out.key, model, PROMPT_VERSION, ctx)
+        elif cache is not None and cache.exists():
+            data = json.loads(cache.read_text(encoding="utf-8"))
+    if data is not None:
         out.result = EvaluationResult.model_validate(data["result"])
         out.usage, out.text_chars = data["usage"], data["text_chars"]
         out.quotes_checked, out.quotes_found = data["quotes_checked"], data["quotes_found"]
@@ -128,15 +164,13 @@ def evaluate_row(
         out.status, out.note = FAILED, f"could not read PDF text: {type(e).__name__}"
         return out
 
-    task = build_task(rubric, ProblemContext(row.get(C.PS_ID), row.get(C.PS_NAME)), row.get(C.TEAM_NAME),
-                      style_seed=out.key)
     try:
         result, usage = evaluator(fetched.data, system_prompt, task, model)
         check_against_rubric(result, rubric)
         if rubric.has_status:
             suggest_decision({c.id: c.rating for c in result.criteria}, rubric)  # validates labels too
     except (EvaluationFailed, ValueError) as e:
-        out.status, out.note = FAILED, str(e)[:300]
+        out.status, out.note = FAILED, str(e)[:1500]
         return out
 
     checked = missing = 0
@@ -153,12 +187,18 @@ def evaluate_row(
     out.missing_quotes = found_all
     out.flags = compute_flags(out, rubric.has_status, rubric.accept_min_good_or_above)
 
-    cache.parent.mkdir(parents=True, exist_ok=True)
-    cache.write_text(json.dumps({
+    record = {
         "submission_key": {**submission_key(row)._asdict(), "digest": out.key},
-        "row": row.row_number, "model": model, "prompt_version": PROMPT_VERSION,
+        "row": row.row_number, "model": model, "prompt_version": PROMPT_VERSION, "rubric_set": RUBRIC_SET,
         "usage": out.usage, "text_chars": out.text_chars,
         "quotes_checked": out.quotes_checked, "quotes_found": out.quotes_found,
         "missing_quotes": out.missing_quotes, "result": result.model_dump(),
-    }, indent=2), encoding="utf-8")
+    }
+    if store is not None:
+        store.save_evaluation(out.key, record, ctx, RUBRIC_SET)
+    elif cache is not None:
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps(record, indent=2), encoding="utf-8")
+    else:
+        raise ValueError("give evaluate_row a store or a cache_dir, or the result would be lost")
     return out

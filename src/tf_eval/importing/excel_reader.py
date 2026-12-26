@@ -12,7 +12,7 @@ from . import columns as C
 
 
 class HeaderMismatch(ValueError):
-    """The workbook header row does not match the expected 19 columns."""
+    """The workbook header is missing a column the evaluation needs, or has a column we do not know."""
 
 
 @dataclass(frozen=True)
@@ -65,11 +65,13 @@ def read_source_table(path: str | Path, sheet: str | None = None, max_header_sca
     if header_idx is None:
         raise HeaderMismatch(f"No header row containing '{C.STUDENT_NAME}' in the first {max_header_scan} rows")
 
-    header = tuple("" if h is None else str(h) for h in all_rows[header_idx])
-    if header != C.SOURCE_COLUMNS:
-        missing = [c for c in C.SOURCE_COLUMNS if c not in header]
-        extra = [c for c in header if c not in C.SOURCE_COLUMNS]
-        raise HeaderMismatch(f"Header differs from expected. Missing: {missing}; unexpected: {extra}")
+    header = tuple(C.HEADER_ALIASES.get(h, h) for h in ("" if h is None else str(h).strip() for h in all_rows[header_idx]))
+    # The full export has 19 columns; a shorter list (for example the 8-column common pool) is fine as long as
+    # it has every column an evaluation needs. A column we do not know is still an error: it may be a renamed one.
+    missing = [c for c in C.REQUIRED if c not in header]
+    extra = [c for c in header if c not in C.SOURCE_COLUMNS]
+    if missing or extra:
+        raise HeaderMismatch(f"Header differs from expected. Missing required: {missing}; unexpected: {extra}")
 
     title = next((str(c) for r in all_rows[:header_idx] for c in (r or ()) if c), "")
 

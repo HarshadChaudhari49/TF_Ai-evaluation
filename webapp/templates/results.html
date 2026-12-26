@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_macros.html" import strip, decision, legend with context %}
+{% block title %}Results{% endblock %}
+{% block body %}
+<h1>Results</h1>
+
+<form class="filters" method="get" role="search">
+  <label>Search<input type="search" name="q" value="{{ q }}" placeholder="Student, team or problem"></label>
+  <label>Assignment
+    <select name="a"><option value="">All</option>{% for x in assignments %}<option value="{{ x }}" {{ 'selected' if a == x }}>Assignment {{ x }}</option>{% endfor %}</select></label>
+  <label>Show
+    <select name="f">
+      {% for v, l in [('all','Everything'),('unreviewed','Needs a mentor look'),('flagged','Flagged by checks'),('disagree','Models disagree'),('reviewed','Already reviewed'),('failed','Not evaluated')] %}
+      <option value="{{ v }}" {{ 'selected' if f == v }}>{{ l }}</option>{% endfor %}
+    </select></label>
+  <button class="btn">Apply</button>
+</form>
+
+<p class="muted count">{{ total }} of {{ all_total }} submissions</p>
+
+{% if not all_total %}
+<div class="empty"><p>No submissions are loaded.</p><a class="btn primary" href="{{ url_for('data') }}">Go to Data in</a></div>
+{% elif not subs %}
+<div class="empty"><p>Nothing matches these filters.</p><a class="btn" href="{{ url_for('results') }}">Clear filters</a></div>
+{% else %}
+<div class="legend-row">{{ legend() }}<small class="muted">A thick outline means the rating differs from the mentor's.</small></div>
+<div class="tablewrap">
+<table class="results">
+  <thead><tr>
+    <th>Submission</th>
+    {% for s in sources %}<th>{{ 'Mentor' if s == 'manual' else short_model(s) }}</th>{% endfor %}
+  </tr></thead>
+  <tbody>
+  {% for s in subs %}
+    {% set qs = questions(s.assignment) %}
+    {% set ref = s.ratings('manual') %}
+    <tr>
+      <td class="who"><a href="{{ url_for('detail', key=s.key) }}"><b>{{ s.student or '(no name)' }}</b></a>
+        <small>A{{ s.assignment }} · {{ s.team or 'No team name' }} · {{ s.ps }}</small>
+        {% if s.review %}<span class="tag done">Reviewed</span>
+        {% elif s.all_flags or s.models_disagree %}<span class="tag look">{{ s.all_flags|length + (1 if s.models_disagree else 0) }} to check</span>
+        {% elif not s.results %}<span class="tag none" title="{{ s.problem or '' }}">{{ (s.problem or 'Not evaluated')[:60] }}</span>
+        {% else %}<span class="tag ok">Clear</span>{% endif %}</td>
+      {% for src in sources %}
+      <td>
+        {% if src == 'manual' %}{{ strip(s.ratings('manual'), qs) }}{{ decision(s.decision('manual')) }}
+        {% elif src in s.results %}{{ strip(s.ratings(src), qs, ref) }}{{ decision(s.decision(src)) }}
+        {% else %}<span class="muted">{{ 'Not evaluated' }}</span>{% endif %}
+      </td>
+      {% endfor %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  {% if page > 1 %}<a href="{{ url_for('results', page=page-1, **args) }}">Previous</a>{% endif %}
+  <span>Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('results', page=page+1, **args) }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endif %}
+{% endblock %}

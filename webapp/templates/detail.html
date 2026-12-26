@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% from "_macros.html" import strip, decision, legend with context %}
+{% block title %}{{ s.student or 'Submission' }}{% endblock %}
+{% block body %}
+<p class="crumb"><a href="{{ url_for('results') }}">Results</a></p>
+<h1>{{ s.student or '(no name)' }}</h1>
+<p class="lead">Assignment {{ s.assignment }} · {{ s.team or 'No team name' }} · {{ s.ps }} <span class="muted">({{ s.row.get('Problem Statement Id') }})</span></p>
+{% if s.row.get('Submitted Github Link') %}<p><a class="ext" href="{{ s.row.get('Submitted Github Link').split()[0] }}" target="_blank" rel="noopener">Open the student's file</a></p>{% endif %}
+
+<section>
+  <h2>Ratings side by side</h2>
+  {% if sources %}
+  <table class="ladder">
+    <thead><tr><th></th>{% for q in qs %}<th title="{{ q.question }}"><span class="vert">{{ q.number }}. {{ q.area }}</span></th>{% endfor %}<th>Decision</th></tr></thead>
+    <tbody>
+    {% for src in sources %}
+      {% set r = s.ratings(src) %}
+      <tr><th scope="row">{{ 'Mentor' if src == 'manual' else short_model(src) }}</th>
+        {% for q in qs %}{% set v = r.get(q.id) if r else None %}
+        {% set mv = s.ratings('manual').get(q.id) if s.manual else None %}
+        <td><i class="m {% if v %}r{{ rating_index(v) }}{% else %}none{% endif %}{% if src != 'manual' and mv and v and mv != v %} diff{% endif %}" title="{{ v or 'not rated' }}">{{ rating_code(v) if v else '' }}</i><small>{{ v or '' }}</small></td>
+        {% endfor %}
+        <td>{{ decision(s.decision(src)) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {{ legend() }}
+  {% else %}
+  <div class="empty"><p>This submission has not been evaluated.{% if s.problem %} Reason: {{ s.problem }}{% endif %}</p></div>
+  {% endif %}
+</section>
+
+{% if s.all_flags or s.models_disagree %}
+<section>
+  <h2>Why it needs a look</h2>
+  <ul class="flags">
+    {% if s.models_disagree %}<li>The models give different decisions: {% for m in s.results %}{{ short_model(m) }} says {{ STATUS_LABEL.get(s.decision(m), '–') }}{{ ', ' if not loop.last }}{% endfor %}.</li>{% endif %}
+    {% for f in s.all_flags %}<li>{{ f }}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if s.notes %}
+<section>
+  <h2>Limits the model reported</h2>
+  <p class="muted">Not a reason to review on their own. They explain what the model could not see in the file.</p>
+  <ul class="flags">{% for n in s.notes %}<li>{{ n }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+{% for m, res in s.results.items() %}
+{% set r = res.data.result %}
+<section class="model-block">
+  <h2>{{ short_model(m) }}</h2>
+  <p class="muted">{{ m }} · {{ res.evaluated_at }} · {{ res.data.usage.seconds }}s · {{ res.data.usage.input_tokens }} tokens in, {{ res.data.usage.output_tokens }} out</p>
+  {% if r.decision_reason %}<p><b>Why {{ STATUS_LABEL.get(r.decision, 'no decision') }}:</b> {{ r.decision_reason }}</p>{% endif %}
+  <h3>Feedback to the student</h3>
+  <p class="feedback">{{ r.student_feedback }}</p>
+  <h3>Rating by question</h3>
+  {% for c in r.criteria %}
+    {% set q = qs|selectattr('id','equalto',c.id)|first %}
+    <details class="crit">
+      <summary><i class="m r{{ rating_index(c.rating) }}">{{ rating_code(c.rating) }}</i>
+        <span>{{ q.number if q else '' }}. {{ q.area if q else c.id }}</span><em>{{ c.rating }}</em></summary>
+      <div class="crit-body">
+        {% if c.evidence %}<h4>Evidence from the file</h4><p class="quote">{{ c.evidence }}</p>{% endif %}
+        <h4>Reasoning</h4><p>{{ c.reasoning }}</p>
+      </div>
+    </details>
+  {% endfor %}
+  {% if res.data.missing_quotes %}<p class="warn-text">{{ res.data.missing_quotes|length }} quoted line(s) were not found in the PDF text.</p>{% endif %}
+</section>
+{% endfor %}
+
+{% if s.manual and s.manual.feedback %}
+<section><h2>Mentor feedback</h2><p class="feedback">{{ s.manual.feedback }}</p></section>
+{% endif %}
+
+<section id="review" class="review-box">
+  <h2>Mentor review</h2>
+  {% if reviews %}
+  <ul class="history">
+    {% for rv in reviews|reverse %}
+    <li><b>{{ rv.reviewer or 'A mentor' }}</b> · {{ rv.at }}{% if rv.based_on_model %} · looked at {{ short_model(rv.based_on_model) }}{% endif %}
+      {% if rv.decision %}<br>Decision set to {{ STATUS_LABEL[rv.decision] }}{% endif %}
+      {% for qid, rt in rv.ratings.items() %}<br>{{ (qs|selectattr('id','equalto',qid)|first).area }} set to {{ rt }}{% endfor %}
+      {% if rv.note %}<br>“{{ rv.note }}”{% endif %}
+      {% if not rv.decision and not rv.ratings and not rv.note %}<br>Confirmed the AI's answer.{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if s.results %}
+  <form method="post" action="{{ url_for('save_review', key=s.key) }}">
+    <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+    <div class="row">
+      <label>Your name<input name="reviewer" value="{{ reviewer }}" autocomplete="name"></label>
+      <label>Answer you are reviewing
+        <select name="based_on">{% for m in s.results %}<option value="{{ m }}">{{ short_model(m) }}</option>{% endfor %}</select></label>
+      <label>Decision
+        <select name="decision"><option value="">Keep the model's decision</option><option value="ACCEPT">Accepted</option><option value="RESUBMIT">Re-submit</option></select></label>
+    </div>
+    <details class="soft"><summary>Change a rating</summary>
+      <div class="rating-grid">
+      {% for q in qs %}
+        <label>{{ q.number }}. {{ q.area }}
+          <select name="rating_{{ q.id }}"><option value="">Keep</option>{% for r in RATINGS %}<option>{{ r }}</option>{% endfor %}</select></label>
+      {% endfor %}
+      </div>
+    </details>
+    <label>Note<textarea name="note" rows="3" placeholder="Why you changed it, or what you noticed"></textarea></label>
+    <div class="actions">
+      <button class="btn primary" name="confirm" value="1">Save review</button>
+      <small class="muted">Saved as a separate record. The model's original answer is kept as it was.</small>
+    </div>
+  </form>
+  {% endif %}
+</section>
+
+{% if attempts %}
+<section>
+  <h2>History of attempts</h2>
+  <table class="plain"><thead><tr><th>When</th><th>Model</th><th>Result</th><th>Note</th></tr></thead>
+  <tbody>{% for a in attempts %}<tr><td>{{ a.at }}</td><td>{{ short_model(a.model) if a.model else '' }}</td><td>{{ a.status }}</td><td>{{ a.note }}</td></tr>{% endfor %}</tbody></table>
+</section>
+{% endif %}
+{% endblock %}

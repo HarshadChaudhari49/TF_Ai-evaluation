@@ -28,6 +28,17 @@ class Usage:
     attempts: int
 
 
+_BUSY_MARKERS = ("429", "resource_exhausted", "rate limit", "quota", "503", "unavailable", "overloaded", "500", "internal")
+
+
+def retry_wait_seconds(attempt: int, error_text: str) -> float:
+    """Seconds to wait before trying again. Ordinary hiccups: 2, 4, 8 ... When the provider says we are going too fast or
+    it is busy (per-minute limits need about a minute to clear): 10, 20, 40, then 60 seconds."""
+    if any(marker in error_text.lower() for marker in _BUSY_MARKERS):
+        return min(60.0, 10.0 * 2 ** (attempt - 1))
+    return float(2 ** attempt)
+
+
 class EvaluationFailed(RuntimeError):
     pass
 
@@ -42,7 +53,7 @@ def evaluate_pdf(
     task: str,
     model: str,
     *,
-    max_attempts: int = 3,
+    max_attempts: int = 6,
     client: genai.Client | None = None,
 ) -> tuple[EvaluationResult, Usage]:
     client = client or _client()
@@ -82,8 +93,8 @@ def evaluate_pdf(
                 last_error = f"invalid JSON shape: {str(e)[:300]}"
                 contents = [pdf_part, task, f"Your previous answer was rejected: {last_error}. Return corrected JSON only."]
             except Exception as e:  # transient API/network error: back off and retry
-                last_error = f"{type(e).__name__}: {str(e)[:300]}"
-                time.sleep(2 ** attempt)
+                last_error = f"{type(e).__name__}: {str(e)[:1500]}"
+                time.sleep(retry_wait_seconds(attempt, last_error))
         raise EvaluationFailed(last_error)
     finally:
         if uploaded is not None:

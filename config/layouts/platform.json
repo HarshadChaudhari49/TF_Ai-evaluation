@@ -1,0 +1,206 @@
+{
+  "1": [
+    {
+      "header": "Student Name",
+      "kind": "source"
+    },
+    {
+      "header": "Student Unique id",
+      "kind": "source"
+    },
+    {
+      "header": "Cohort",
+      "kind": "source"
+    },
+    {
+      "header": "Problem Statement Name",
+      "kind": "source"
+    },
+    {
+      "header": "Team Name",
+      "kind": "source"
+    },
+    {
+      "header": "Submission Name",
+      "kind": "source"
+    },
+    {
+      "header": "Submitted Link",
+      "kind": "source"
+    },
+    {
+      "header": "Problem Statement Id",
+      "kind": "source"
+    },
+    {
+      "header": "1. User and Context (How clearly has the student identified an everyday problem?)",
+      "kind": "rating",
+      "question": "q1"
+    },
+    {
+      "header": "2. Observation & Interviews (How well has the student observed the context and interviews?)",
+      "kind": "rating",
+      "question": "q2"
+    },
+    {
+      "header": "3. Evidence & Quotes (How effectively has the student captured 3 evidence-based observations and 2 relevant quotes?)",
+      "kind": "rating",
+      "question": "q3"
+    },
+    {
+      "header": "4. How Might We (HMW) (How clearly has the student framed the problem and created a relevant 'How Might we' question?)",
+      "kind": "rating",
+      "question": "q4"
+    },
+    {
+      "header": "5. Three Possible Solutions (How creatively and effectively has the student sketched 3 different solutions addressing the identified problem?)",
+      "kind": "rating",
+      "question": "q5"
+    },
+    {
+      "header": "6. Additional Feedback (What stood out as good points & what needs to be improved)",
+      "kind": "feedback"
+    },
+    {
+      "header": "Select Status (Accepted / Re-Submit)",
+      "kind": "status"
+    }
+  ],
+  "2": [
+    {
+      "header": "Student Name",
+      "kind": "source"
+    },
+    {
+      "header": "Student Unique id",
+      "kind": "source"
+    },
+    {
+      "header": "Cohort",
+      "kind": "source"
+    },
+    {
+      "header": "Problem Statement Name",
+      "kind": "source"
+    },
+    {
+      "header": "Problem Statement Id",
+      "kind": "source"
+    },
+    {
+      "header": "Team Name",
+      "kind": "source"
+    },
+    {
+      "header": "Submission Name",
+      "kind": "source"
+    },
+    {
+      "header": "Submitted Link",
+      "kind": "source"
+    },
+    {
+      "header": "Submitted Assignment Comments",
+      "kind": "source"
+    },
+    {
+      "header": "1. Research Plan & Participant Selection",
+      "kind": "rating",
+      "question": "q1"
+    },
+    {
+      "header": "2. Face-to-Face Interviews & Evidence",
+      "kind": "rating",
+      "question": "q2"
+    },
+    {
+      "header": "3. AEIOU Context Observation",
+      "kind": "rating",
+      "question": "q3"
+    },
+    {
+      "header": "4. Mind Map",
+      "kind": "rating",
+      "question": "q4"
+    },
+    {
+      "header": "5. Empathy Map",
+      "kind": "rating",
+      "question": "q5"
+    },
+    {
+      "header": "6. Additional Feedback (What stood out as good points & what needs to be improved)",
+      "kind": "feedback"
+    },
+    {
+      "header": "Select Status (Accepted / Re-Submit)",
+      "kind": "status"
+    }
+  ],
+  "3": [
+    {
+      "header": "Student Name",
+      "kind": "source"
+    },
+    {
+      "header": "Student Unique id",
+      "kind": "source"
+    },
+    {
+      "header": "Cohort",
+      "kind": "source"
+    },
+    {
+      "header": "Problem Statement Name",
+      "kind": "source"
+    },
+    {
+      "header": "Problem Statement Id",
+      "kind": "source"
+    },
+    {
+      "header": "Team Name",
+      "kind": "source"
+    },
+    {
+      "header": "Submission Name",
+      "kind": "source"
+    },
+    {
+      "header": "Submitted Link",
+      "kind": "source"
+    },
+    {
+      "header": "Submitted Assignment Comments",
+      "kind": "source"
+    },
+    {
+      "header": "1. User Persona Clarity",
+      "kind": "rating",
+      "question": "q1"
+    },
+    {
+      "header": "2. User Understanding & Empathy",
+      "kind": "rating",
+      "question": "q2"
+    },
+    {
+      "header": "3. Pain Point Identification",
+      "kind": "rating",
+      "question": "q4"
+    },
+    {
+      "header": "4. User Journey Mapping",
+      "kind": "rating",
+      "question": "q3"
+    },
+    {
+      "header": "5. Additional Feedback (What stood out as good points & what needs to be improved)",
+      "kind": "feedback"
+    },
+    {
+      "header": "Select Status (Accepted / Re-Submit)",
+      "kind": "status"
+    }
+  ]
+}

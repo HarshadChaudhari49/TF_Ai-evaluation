@@ -26,3 +26,13 @@ def team_key(row: SourceRow) -> TeamKey:
         ps_name=normalize(row.get(C.PS_NAME)),
         team_name=normalize(row.get(C.TEAM_NAME)),
     )
+
+
+_EXCEL_ERROR = re.compile(r"^#(n/a|ref!|value!|name\?|div/0!|null!|num!)$", re.IGNORECASE)
+
+
+def usable_team_name(name: str) -> str:
+    """The team name to show the AI, or "" when it is blank or an Excel error value such as #N/A (a failed lookup).
+    The submission key still uses the cell exactly as written; this only decides what the feedback is addressed to."""
+    name = (name or "").strip()
+    return "" if not name or _EXCEL_ERROR.match(name) else name

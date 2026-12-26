@@ -7,6 +7,7 @@ data/temp/*
 data/evidence/*
 data/output/*
 data/logs/*
+data/db/*
 !data/*/.gitkeep
 
 # Python
@@ -18,3 +19,11 @@ __pycache__/
 
 # Local database
 *.sqlite3
+
+# Ingestion agent: state databases and downloaded student files are never committed
+ingestion_agent/data/
+**/.env
+dual_model/
+
+# Old files kept only until the owner confirms they are no longer needed
+old_files_backup/

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from tf_eval.access.links import classify_url, extract_urls
 from tf_eval.identity.assignments import assignment_number
 from tf_eval.identity.submission_key import submission_key
-from tf_eval.identity.team import team_key
+from tf_eval.identity.team import team_key, usable_team_name
 
 from . import columns as C
 from .excel_reader import SourceRow
@@ -37,9 +37,13 @@ def run_checks(rows: list[SourceRow]) -> list[Finding]:
 
     # --- per-row checks ---
     for r in rows:
-        missing = [c for c in C.REQUIRED if not r.get(c).strip()]
+        missing = C.missing_values(r.get)
         if missing:
             add(ERROR, "MISSING_REQUIRED", f"Missing: {', '.join(missing)}", [r.row_number])
+        elif not r.get(C.STUDENT_ID).strip():
+            add(INFO, "STUDENT_ID_BLANK", "Student Unique id is blank; the student name identifies the submission", [r.row_number])
+        if not usable_team_name(r.get(C.TEAM_NAME)):
+            add(INFO, "TEAM_NAME_BLANK", 'Team name is blank or an Excel error value; the feedback will say "your team"', [r.row_number])
 
         ps_id = r.get(C.PS_ID).strip()
         if ps_id and not _PS_ID_FORMAT.fullmatch(ps_id):

@@ -1,0 +1,27 @@
+{
+  "note": "Problem names that students see on the platform but that differ from the PS master index. Each one is confirmed by the project owner. Add a line here instead of changing code.",
+  "aliases": [
+    {
+      "name": "Plan Recommendation Assistant (Pricing Bot)",
+      "ps_number": 79,
+      "index_title": "Plan Recommendation Assistant (Pricing / Plans)",
+      "confirmed_by": "project owner",
+      "date": "2026-12-23"
+    },
+    {
+      "name": "Crop Monitoring",
+      "ps_number": 18,
+      "index_title": "Crop monitoring using Computer Vision",
+      "confirmed_by": "project owner",
+      "date": "2026-12-23"
+    },
+    {
+      "name": "Persoanlized Insurance",
+      "ps_number": 75,
+      "index_title": "Personalized Insurance",
+      "confirmed_by": "project owner",
+      "date": "2026-12-24",
+      "reason": "old misspelling that the platform may still show students; the index and Word file now say Personalized Insurance"
+    }
+  ]
+}

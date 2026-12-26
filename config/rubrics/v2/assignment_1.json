@@ -1,0 +1,96 @@
+{
+  "assignment": 1,
+  "title": "Observe Before You Solve",
+  "subtitle": "Session 1: Introduction to Design Thinking",
+  "evaluation_type": "Mentor Review - Presentation",
+  "individual": false,
+  "has_status": true,
+  "status_is_official": true,
+  "accept_min_good_or_above": 3,
+  "learning_objective": "Identify an everyday problem experienced by a specific group, observe the context, speak with people, capture evidence, frame a solution-neutral problem and explore three possible directions without building the final solution.",
+  "deliverables": [
+    "One everyday problem experienced by a specific and identifiable user group, with context.",
+    "Observe the context and interview at least 2 people with permission.",
+    "Capture 3 evidence-based observations and 2 short, exact, relevant quotes without identifying details.",
+    "Write a problem statement and at least one How Might We (HMW) question.",
+    "Sketch 3 different possible solutions; do not build the final solution at this stage."
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "number": "1",
+      "area": "User and Context",
+      "question": "How clearly has the student identified an everyday problem?",
+      "considerations": [
+        "Specific user group",
+        "recurring situation",
+        "where/when the problem occurs",
+        "concrete experience rather than a broad topic",
+        "link to the selected platform problem where available"
+      ],
+      "stronger": "The problem is focused and grounded in a recognisable lived situation; the affected user and context are clear.",
+      "common_gaps": "A broad theme with no clear user or situation; a product idea presented as the problem; unclear relationship to the selected problem."
+    },
+    {
+      "id": "q2",
+      "number": "2",
+      "area": "Observation & Interviews",
+      "question": "How well has the student observed the context and interviews?",
+      "considerations": [
+        "Description of the observed setting or process",
+        "evidence of interaction",
+        "at least two relevant people",
+        "permission",
+        "open-ended, non-leading questions",
+        "notes about actions and events"
+      ],
+      "stronger": "Observations and interviews are relevant, context-specific and show the team tried to understand what people actually do.",
+      "common_gaps": "Only claims that interviews happened; leading questions; irrelevant participants; no context; or no evidence that interviews/observation were conducted."
+    },
+    {
+      "id": "q3",
+      "number": "3",
+      "area": "Evidence & Quotes",
+      "question": "How effectively has the student captured 3 evidence-based observations and 2 relevant quotes?",
+      "considerations": [
+        "Three specific observations",
+        "two exact participant quotes",
+        "connection to the selected problem",
+        "anonymisation",
+        "separation of observation from interpretation"
+      ],
+      "stronger": "All required evidence is clear, specific, relevant and traceable to the user context; quotes are presented as participant words.",
+      "common_gaps": "Missing counts; generic statements; paraphrases presented as exact quotes; assumptions presented as observed facts; identifying details disclosed."
+    },
+    {
+      "id": "q4",
+      "number": "4",
+      "area": "How Might We (HMW)",
+      "question": "How clearly has the student framed the problem and created a relevant \"How Might We\" question?",
+      "considerations": [
+        "Problem statement identifies user, need and why it matters",
+        "solution-neutral phrasing",
+        "HMW follows from the evidence and leaves room for different approaches"
+      ],
+      "stronger": "The framing captures a meaningful user need and invites multiple possible solutions without prescribing a product or technology.",
+      "common_gaps": "HMW is too broad, solution-led, disconnected from evidence or describes a feature instead of an opportunity."
+    },
+    {
+      "id": "q5",
+      "number": "5",
+      "area": "Three Possible Solutions",
+      "question": "How creatively and effectively has the student sketched 3 different solutions addressing the identified problem?",
+      "considerations": [
+        "Three concepts",
+        "meaningful differences",
+        "relevance to the identified problem",
+        "legible sketches",
+        "short explanation of each",
+        "no premature final build"
+      ],
+      "stronger": "Three understandable and meaningfully different directions address the same user problem.",
+      "common_gaps": "Fewer than three; cosmetic variations of one idea; unrelated concepts; no explanation; or a finished solution that bypasses exploration."
+    }
+  ],
+  "excluded_criteria": []
+}

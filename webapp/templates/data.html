@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% macro zone(action, field, label, accept, filetype, multiple=False, confirm=None, button='Choose file') %}
+<form class="zone" method="post" action="{{ action }}" enctype="multipart/form-data" {% if confirm %}data-confirm="{{ confirm }}"{% endif %}>
+  <input id="f-{{ field }}-{{ label|replace(' ','') }}" class="zone-input" type="file" name="{{ field }}" accept="{{ accept }}" {% if multiple %}multiple{% endif %}>
+  <label for="f-{{ field }}-{{ label|replace(' ','') }}" class="zone-label">
+    <b>{{ button }}</b> or drop {{ 'files' if multiple else 'a file' }} here
+    <small>{{ filetype }}. It uploads as soon as you choose it.</small>
+  </label>
+  <p class="zone-busy" hidden role="status"></p>
+</form>
+{% endmacro %}
+{% block title %}Data in{% endblock %}
+{% block body %}
+<h1>Data in</h1>
+<p class="lead">Add your files here. A file uploads the moment you choose or drop it, then it is read and checked. You can see what will happen to every row before you spend anything on a run.</p>
+
+<div class="cards">
+  <section class="card {{ 'is-ok' if t else 'is-missing' }}">
+    <h2>Submissions <span class="badge req">Required</span></h2>
+    {% if t %}
+      <p class="state"><b>{{ t.rows|length }}</b> submissions loaded</p>
+      <p class="muted">{{ wb.name }}<br>{{ wb.size }} · added {{ wb.when }}</p>
+    {% else %}
+      <p class="state">Nothing loaded yet</p>
+      <p class="muted">The Excel export from the platform, one row per student submission.</p>
+    {% endif %}
+    {{ zone(url_for('upload_workbook'), 'file', 'submissions', '.xlsx', 'Excel file (.xlsx)', confirm=('This replaces the file you are working on (' ~ t.rows|length ~ ' submissions). Results already saved are kept. Continue?') if t else None, button='Choose a different file' if t else 'Choose the submissions file') }}
+  </section>
+
+  <section class="card {{ 'is-ok' if manual else 'is-optional' }}">
+    <h2>Mentor grades <span class="badge">Optional</span></h2>
+    {% if manual %}
+      <p class="state"><b>{{ manual|length }}</b> graded submissions</p>
+      <ul class="files">
+        {% for f in manual_files %}
+        <li><span>{{ f.name }}<small class="muted"> {{ f.rows }} rows</small></span>
+          <form method="post" action="{{ url_for('remove_manual') }}"><input type="hidden" name="name" value="{{ f.name }}"><button class="link" aria-label="Remove {{ f.name }}">Remove</button></form></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="state">None added</p>
+      <p class="muted">Only needed to measure accuracy and to show mentors' grades next to the AI's. It never changes a result.</p>
+    {% endif %}
+    {{ zone(url_for('upload_manual'), 'file', 'manual', '.xlsx', 'Excel files (.xlsx), one or several', multiple=True, button='Add mentor grades') }}
+  </section>
+
+  <section class="card {{ 'is-ok' if ps_index and ps_desc else 'is-missing' }}">
+    <h2>Problem statements <span class="badge req">Needed</span></h2>
+    <p class="muted">The model reads each problem's description to judge whether the work fits it.</p>
+    <ul class="files">
+      <li><span>Index {% if ps_index %}<small class="muted">· {{ ps_index.when }}</small>{% endif %}</span><span class="tag {{ 'ok' if ps_index else 'look' }}">{{ 'Loaded' if ps_index else 'Missing' }}</span></li>
+      <li><span>Descriptions {% if ps_desc %}<small class="muted">· {{ ps_desc.when }}</small>{% endif %}</span><span class="tag {{ 'ok' if ps_desc else 'look' }}">{{ 'Loaded' if ps_desc else 'Missing' }}</span></li>
+    </ul>
+    {{ zone(url_for('upload_problems'), 'index', 'index', '.xlsx', 'Index: Excel file (.xlsx)', button='Replace the index') }}
+    {{ zone(url_for('upload_problems'), 'descriptions', 'descriptions', '.docx', 'Descriptions: Word file (.docx)', button='Replace the descriptions') }}
+  </section>
+</div>
+
+{% if t %}
+<section>
+  <h2>What will happen to these {{ t.rows|length }} rows</h2>
+  <p class="big-line"><b>{{ ready['ready'] }}</b> are ready to be evaluated.
+    {% if t.rows|length - ready['ready'] %}<b>{{ t.rows|length - ready['ready'] }}</b> will be skipped.{% endif %}</p>
+  {% if t.rows|length - ready['ready'] %}
+  <ul class="facts small">{% for k, label in skip_reasons.items() if ready[k] %}<li><b>{{ ready[k] }}</b> {{ label|lower }}</li>{% endfor %}</ul>
+  {% endif %}
+  <table class="plain">
+    <thead><tr><th>Assignment</th><th class="num">Rows</th><th class="num">Ready</th><th>Rubric</th></tr></thead>
+    <tbody>{% for p in per_a %}
+      <tr><td>Assignment {{ p.a }}</td><td class="num">{{ p.rows }}</td><td class="num">{{ p.ready }}</td>
+        <td>{% if p.rubric %}Ready{% else %}<span class="warn-text">No rubric, these are skipped</span>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% if done %}
+  <p class="muted">Already evaluated from this file:
+    {% for m, n in done.items() %}{{ short_model(m) }} <b>{{ n }}</b>{{ ', ' if not loop.last }}{% endfor %}. Those are reused on the next run and cost nothing.</p>
+  {% endif %}
+  <a class="btn primary" href="{{ url_for('run') }}">Go to Run</a>
+</section>
+
+<section>
+  <h2>Checks on this file</h2>
+  {% if groups %}
+  {% set n_err = groups|selectattr('severity','equalto','error')|list|length %}
+  {% set n_warn = groups|selectattr('severity','equalto','warning')|list|length %}
+  {% set n_info = groups|selectattr('severity','equalto','info')|list|length %}
+  <p class="muted">
+    {% if n_err %}{{ n_err }} kind{{ '' if n_err == 1 else 's' }} of problem will skip rows.{% else %}Nothing here will skip a row.{% endif %}
+    {% if n_warn %}{{ n_warn }} {{ 'is' if n_warn == 1 else 'are' }} worth a look.{% endif %}
+    {% if n_info %}{{ n_info }} {{ 'is' if n_info == 1 else 'are' }} good to know.{% endif %}
+    Open one to see which rows. Your file is never changed.</p>
+  <ul class="findings">
+    {% for g in groups %}
+    <li class="sev-{{ g.severity }}">
+      <details>
+        <summary>
+          <span class="f-main"><b>{{ g.title }}</b><small>{{ g.effect }}</small></span>
+          <em>{{ g.rows|length }} row{{ '' if g.rows|length == 1 else 's' }}</em>
+        </summary>
+        <ul class="f-items">
+          {% for f in g['items'][:12] %}<li>{{ f.message }} <small class="muted">· Excel row{{ '' if f.rows|length == 1 else 's' }} {{ f.rows[:8]|join(', ') }}{{ ' …' if f.rows|length > 8 }}</small></li>{% endfor %}
+          {% if g['items']|length > 12 %}<li class="muted">and {{ g['items']|length - 12 }} more</li>{% endif %}
+        </ul>
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="ok-line">No problems found.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if manual_issues %}
+<section>
+  <h2>Mentor grades that needed a correction</h2>
+  <details class="soft"><summary>{{ manual_issues|length }} value{{ '' if manual_issues|length == 1 else 's' }} were fixed or could not be read</summary>
+    <ul>{% for row, src, issue in manual_issues %}<li>{{ src }}, row {{ row }}: {{ issue }}</li>{% endfor %}</ul>
+  </details>
+</section>
+{% endif %}
+
+{% if library|length > 1 %}
+<section>
+  <h2>Earlier submissions files</h2>
+  <p class="muted">Every file you upload is kept. Switch back to one without uploading it again.</p>
+  <ul class="files library">
+    {% for f in library %}
+    <li><span>{{ f.name }} <small class="muted">· {{ (f.size / 1024)|round|int }} KB · {{ f.when }}</small></span>
+      {% if f.active %}<span class="tag done">In use</span>
+      {% else %}<form method="post" action="{{ url_for('use_workbook') }}" data-confirm="Switch to {{ f.name }}? Results already saved are kept."><input type="hidden" name="name" value="{{ f.name }}"><button class="btn">Use this file</button></form>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section>
+  <h2>Rubric and instructions</h2>
+  <p class="muted">These are fixed files every run reads. See which versions are active in <a href="{{ url_for('settings') }}">Settings</a>.</p>
+</section>
+{% endblock %}
+{% block script %}<script src="{{ url_for('static', filename='data.js') }}"></script>{% endblock %}

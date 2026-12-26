@@ -1,0 +1,99 @@
+{
+  "assignment": 2,
+  "title": "Mind Map & Empathy",
+  "subtitle": "Session 2: Mind Map & Empathy",
+  "evaluation_type": "Mentor Review - Submission",
+  "individual": false,
+  "has_status": true,
+  "status_is_official": true,
+  "accept_min_good_or_above": 3,
+  "learning_objective": "Continue the same problem and user group from Assignment 1; conduct face-to-face field research; observe context through AEIOU; organise findings in a mind map and empathy map.",
+  "deliverables": [
+    "Carry forward the same Assignment 1 problem statement and user group.",
+    "Prepare a clear research goal and plan whom to meet, where to observe and what to learn.",
+    "Interview at least 2 relevant people face-to-face with permission using open-ended questions.",
+    "Use AEIOU (Activities, Environment, Interactions, Objects, Users); include 3 evidence-based observations and 2 exact quotes.",
+    "Create a mind map connecting the problem with relevant people, places, tools and situations.",
+    "Create an empathy map with SAY, DO, THINK and FEEL; distinguish direct evidence from inference/hypothesis.",
+    "Guidelines also ask students to refine the problem statement and HMW using research. This is checked as a required deliverable/completeness item, not an extra rated criterion."
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "number": "1",
+      "area": "Research Plan & Participant Selection",
+      "question": "Is the research goal clear? Has the student had Quality interviews and open-ended questions?",
+      "considerations": [
+        "Research goal",
+        "participant relevance",
+        "at least two people with direct experience",
+        "face-to-face plan",
+        "suitable setting",
+        "open-ended prompts about real experiences, actions and difficulties"
+      ],
+      "stronger": "The plan is specific to the selected problem and identifies relevant participants and questions that can reveal actual behaviour and experience.",
+      "common_gaps": "Vague goal; participants who have not experienced the problem; leading or yes/no-only questions; unclear research plan."
+    },
+    {
+      "id": "q2",
+      "number": "2",
+      "area": "Face-to-Face Interviews & Evidence",
+      "question": "Are the notes relevant, anonymous and based on real experiences? Are Quality evidence-based observations provided? and How are the quotes?",
+      "considerations": [
+        "Evidence of in-person interaction",
+        "relevant notes",
+        "anonymous participant labels",
+        "specific observations",
+        "two exact quotes",
+        "new Assignment 2 findings clearly separated from Assignment 1 evidence"
+      ],
+      "stronger": "The submission distinguishes newly gathered field evidence from previously carried-forward evidence and captures specific participant experience without identifying details.",
+      "common_gaps": "Old evidence presented as new; no meaningful interview notes; untraceable or invented-looking quotations (do not accuse; say evidence is not demonstrated); personal identifiers; generic observations."
+    },
+    {
+      "id": "q3",
+      "number": "3",
+      "area": "AEIOU Context Observation",
+      "question": "Rate the Activities, Environment, Interactions, Objects and Users to understand the situation? Are the notes specific and based on what was observed?",
+      "considerations": [
+        "Coverage of all five AEIOU areas",
+        "concrete details about actions, setting, interactions, tools/objects and people involved",
+        "separation of direct observation and interpretation"
+      ],
+      "stronger": "All AEIOU areas are meaningfully completed and connected to what was actually observed in the relevant context.",
+      "common_gaps": "One or more AEIOU areas blank or generic; unsupported interpretations; no context-specific detail."
+    },
+    {
+      "id": "q4",
+      "number": "4",
+      "area": "Mind Map",
+      "question": "Is the mind map Properly done and Quality of the submission?",
+      "considerations": [
+        "Problem at centre",
+        "relevant people, places, tools, situations",
+        "logical branches",
+        "meaningful connections",
+        "links to user research",
+        "readable structure"
+      ],
+      "stronger": "The map organises relevant research-derived connections and demonstrates exploration beyond obvious labels.",
+      "common_gaps": "Random brainstorming unrelated to evidence; disconnected branches; missing central problem; no useful relationships."
+    },
+    {
+      "id": "q5",
+      "number": "5",
+      "area": "Empathy Map",
+      "question": "Are SAY, DO, THINK and FEEL completed appropriately? Are direct statements and observed actions separated from interpretations or hypotheses?",
+      "considerations": [
+        "SAY uses actual quotes",
+        "DO uses observed/reported behaviour",
+        "THINK and FEEL are supported by participant input or marked as hypotheses",
+        "evidence/assumption labels",
+        "updates after interviews"
+      ],
+      "stronger": "The four areas form a coherent, research-grounded picture of the user and clearly label interpretation.",
+      "common_gaps": "Guessed feelings or thoughts presented as facts; SAY without actual words; DO with opinions; map not connected to the actual research."
+    }
+  ],
+  "excluded_criteria": []
+}

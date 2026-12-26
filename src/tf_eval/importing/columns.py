@@ -30,8 +30,24 @@ SOURCE_COLUMNS = (
     SUBMISSION_NAME, SUBMITTED_FILE, SUBMITTED_LINK, COMMENTS,
 )
 
+# Other names the platform uses for the same column (the official sheets call the link column 'Submitted Link').
+HEADER_ALIASES = {"Submitted Link": SUBMITTED_LINK}
+
 # Fields that must be present for a row to be evaluated.
 REQUIRED = (STUDENT_ID, PS_NAME, PS_ID, TEAM_NAME, SUBMISSION_NAME, SUBMITTED_LINK)
+
+# Values every row needs before it can be evaluated. The student is identified by the Student Unique id, or by the
+# Student Name when the id is blank (project owner's rule): a working submission is never skipped for a blank id alone.
+REQUIRED_VALUES = (PS_NAME, PS_ID, SUBMISSION_NAME, SUBMITTED_LINK)  # a missing team name is allowed: the feedback says "your team"
+
+
+def missing_values(get) -> list[str]:
+    """Names of the required values a row lacks. `get` reads a column from the row (for example row.get)."""
+    missing = [c for c in REQUIRED_VALUES if not get(c).strip()]
+    if not get(STUDENT_ID).strip() and not get(STUDENT_NAME).strip():
+        missing.append(f"{STUDENT_ID} or {STUDENT_NAME}")
+    return missing
+
 
 # Identifier columns where Excel type-guessing could corrupt values (e.g. "1e60", "0674").
 ID_COLUMNS = (STUDENT_ID, PS_ID)

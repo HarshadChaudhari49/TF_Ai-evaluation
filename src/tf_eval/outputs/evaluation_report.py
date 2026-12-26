@@ -1,7 +1,7 @@
 """Write the evaluation results for a run as one Excel file a mentor can read.
 
 Sheets: Summary (one row per submission), Per question (rating, evidence, reasoning, quote check),
-Feedback (the student-facing paragraph and remark).
+Feedback (the student-facing paragraph).
 """
 
 from __future__ import annotations
@@ -51,8 +51,8 @@ def write_evaluation_report(outcomes: list[RowOutcome], model: str, out_path: st
     ws = wb.active
     ws.title = "Summary"
     qmax = max((len(o.result.criteria) for o in outcomes if o.result), default=5)
-    header = ["Excel row", "Submission key", "Assignment", "Team", "Problem statement", "Status", "Q1", "Q2", "Q3", "Q4", "Q5"][: 6 + qmax]
-    header += ["Decision", "Overall feedback", "Remark", "Alignment", "Quotes found", "Seconds", "Tokens in", "Tokens out", "Flags / notes", "Link"]
+    header = ["Excel row", "Submission key", "Assignment", "Team", "Problem statement", "Status", "Rating 1", "Rating 2", "Rating 3", "Rating 4", "Rating 5"][: 6 + qmax]
+    header += ["Decision", "Overall feedback", "Alignment", "Quotes found", "Seconds", "Tokens in", "Tokens out", "Flags / notes", "Link"]
     rows = []
     for o in outcomes:
         r = o.result
@@ -63,12 +63,12 @@ def write_evaluation_report(outcomes: list[RowOutcome], model: str, out_path: st
         rows.append([
             o.row_number, o.key, o.assignment, o.team, o.ps_name,
             o.status + (" (cached)" if o.cached else ""), *ratings,
-            (r.decision or "n/a") if r else "", r.student_feedback if r else "", r.remark if r else "",
+            (r.decision or "n/a") if r else "", r.student_feedback if r else "",
             r.platform_alignment if r else "", quotes,
             o.usage["seconds"] if o.usage else "", o.usage["input_tokens"] if o.usage else "",
             o.usage["output_tokens"] if o.usage else "", flags, o.link,
         ])
-    widths = [9, 18, 11, 22, 26, 16] + [15] * qmax + [11, 70, 30, 20, 12, 9, 10, 10, 60, 45]
+    widths = [9, 18, 11, 22, 26, 16] + [15] * qmax + [11, 70, 20, 12, 9, 10, 10, 60, 45]
     _sheet(ws, header, rows, widths)
 
     # ---- Per question ----
@@ -86,11 +86,11 @@ def write_evaluation_report(outcomes: list[RowOutcome], model: str, out_path: st
 
     # ---- Feedback ----
     wf = wb.create_sheet("Feedback")
-    frows = [[o.row_number, o.assignment, o.team, o.result.student_feedback, o.result.remark,
+    frows = [[o.row_number, o.assignment, o.team, o.result.student_feedback,
               o.result.decision or "n/a", o.result.decision_reason or "", o.result.alignment_note]
              for o in outcomes if o.result]
-    _sheet(wf, ["Excel row", "Assignment", "Team", "Student feedback (copy-paste)", "Remark", "Decision",
-                "Decision reason", "Alignment note"], frows, [9, 11, 22, 80, 30, 11, 45, 45])
+    _sheet(wf, ["Excel row", "Assignment", "Team", "Student feedback (copy-paste)", "Decision",
+                "Decision reason", "Alignment note"], frows, [9, 11, 22, 80, 11, 45, 45])
 
     wb.properties.title = f"Evaluation run ({model})"
     wb.save(out_path)

@@ -7,7 +7,8 @@ from tf_eval.importing.excel_reader import SourceRow
 
 def row(n, cohort, email="a@x.com"):
     vals = {c: "" for c in C.SOURCE_COLUMNS}
-    vals.update({C.COHORT: cohort, C.STUDENT_EMAIL: email,
+    vals.update({C.COHORT: cohort, C.STUDENT_EMAIL: email, C.STUDENT_ID: str(n), C.PS_NAME: "P", C.PS_ID: "ab12",
+                 C.TEAM_NAME: "T", C.SUBMITTED_LINK: "https://drive.google.com/file/d/abcdefghij/view",
                  C.SUBMISSION_NAME: "Submission 1: Introduction to Design Thinking"})
     return SourceRow(row_number=n, values=vals)
 
@@ -52,3 +53,20 @@ def test_console_can_print_emoji_team_names_without_crashing(monkeypatch):
     print("team 🚀 rocket")  # would raise UnicodeEncodeError on a cp1252 console
     sys.stdout.flush()
     assert b"team" in raw.getvalue()
+
+
+def test_rows_missing_a_required_field_are_never_picked():
+    broken = row(99, "SoE-1")
+    broken.values[C.STUDENT_ID] = ""
+    table = SimpleNamespace(rows=[row(1, "SoE-1"), broken])
+    assert [r.row_number for r in _pick_rows(table, args(assignment=1))] == [1]
+    assert [r.row_number for r in _pick_rows(table, args(all=True))] == [1]
+
+
+def test_all_takes_every_usable_row_of_every_rubric_assignment_in_file_order():
+    a2 = row(5, "SoE-1")
+    a2.values[C.SUBMISSION_NAME] = "Submission 2: Mind Map & Empathy"
+    a9 = row(6, "SoE-1")
+    a9.values[C.SUBMISSION_NAME] = "Submission 9: Pitch Workshop"  # no rubric yet
+    table = SimpleNamespace(rows=[row(7, "SoE-1"), a2, a9])
+    assert [r.row_number for r in _pick_rows(table, args(all=True))] == [7, 5]

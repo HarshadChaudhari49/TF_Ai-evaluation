@@ -55,9 +55,22 @@ def test_text_ids_are_not_altered(tmp_path):
 
 def test_header_mismatch_raises(tmp_path):
     p = tmp_path / "w.xlsx"
-    make_workbook(p, [], header=C.SOURCE_COLUMNS[:-1])
+    header = tuple(c for c in C.SOURCE_COLUMNS if c != C.TEAM_NAME)  # a column an evaluation needs
+    make_workbook(p, [], header=header)
     with pytest.raises(HeaderMismatch):
         read_source_table(p)
+
+
+def test_short_header_with_all_required_columns_is_accepted(tmp_path):
+    p = tmp_path / "w.xlsx"
+    short = (C.STUDENT_NAME, C.STUDENT_ID, C.COHORT, C.PS_NAME, C.PS_ID, C.TEAM_NAME, C.SUBMISSION_NAME, "Submitted Link")
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.append(list(short))
+    ws.append(["A B", "7", "SoE-2", "Crop Monitoring", "fc98", "Team X", "Submission 1: Introduction to Design Thinking", "https://drive.google.com/file/d/abcdefghij/view"])
+    wb.save(p)
+    t = read_source_table(p)
+    assert len(t.rows) == 1 and t.rows[0].get(C.SUBMITTED_LINK).startswith("https://") and t.rows[0].get(C.COMMENTS) == ""
 
 
 @pytest.mark.parametrize("name,expected", [

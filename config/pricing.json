@@ -1,0 +1,17 @@
+{
+  "as_of": "2026-12-23",
+  "usd_to_inr": 92.35,
+  "usd_to_inr_note": "Approximate market rate for 20 Dec 2026 (web search). Change this number to the current rate before quoting costs.",
+  "models": {
+    "gemini-3.1-flash-lite": {
+      "input_per_million_usd": 0.25,
+      "output_per_million_usd": 1.50,
+      "note": "Google Gemini API list price. Output tokens include 'thinking' tokens, which our saved usage already adds in. Batch and cached-input discounts are not applied."
+    },
+    "gpt-6-luna": {
+      "input_per_million_usd": 0.10,
+      "output_per_million_usd": 0.50,
+      "note": "OpenAI list price, standard tier. Cached-input discount not applied."
+    }
+  }
+}

@@ -18,11 +18,11 @@ def outcome():
                       status=EVALUATED, result=res, usage={"seconds": 1.0, "input_tokens": 10, "output_tokens": 5, "attempts": 1})
 
 
-def test_summary_sheet_shows_feedback_and_remark_next_to_the_decision(tmp_path):
+def test_summary_sheet_shows_feedback_next_to_the_decision(tmp_path):
     path = write_evaluation_report([outcome()], "m", tmp_path / "r.xlsx")
     summary = pd.read_excel(path, sheet_name="Summary")
     cols = list(summary.columns)
     assert cols.index("Overall feedback") == cols.index("Decision") + 1
     assert "exact interview quotes" in summary["Overall feedback"].iloc[0]
-    assert summary["Remark"].iloc[0] == "Good start, add more evidence"
+    assert "Remark" not in cols  # remarks are not produced any more
     assert "Feedback" in pd.ExcelFile(path).sheet_names  # the copy-paste sheet still exists

@@ -1,0 +1,20 @@
+{# One small box per rubric question, coloured by rating. A thick outline marks a question where this rating differs from `ref`. #}
+{% macro strip(ratings, qs, ref=None) %}
+<span class="strip" role="img" aria-label="{% if ratings %}{% for q in qs %}{{ q.area }}: {{ ratings.get(q.id, 'not rated') }}. {% endfor %}{% else %}No ratings{% endif %}">
+  {%- for q in qs -%}
+    {%- set r = ratings.get(q.id) if ratings else None -%}
+    <i class="m {% if r %}r{{ rating_index(r) }}{% else %}none{% endif %}{% if ref and r and ref.get(q.id) and ref.get(q.id) != r %} diff{% endif %}"
+       title="{{ q.number }}. {{ q.area }}: {{ r or 'not rated' }}">{{ rating_code(r) if r else '' }}</i>
+  {%- endfor -%}
+</span>
+{% endmacro %}
+
+{% macro decision(d) %}
+{% if d %}<span class="pill {{ 'acc' if d == 'ACCEPT' else 'res' }}">{{ STATUS_LABEL[d] }}</span>{% else %}<span class="pill none">–</span>{% endif %}
+{% endmacro %}
+
+{% macro legend() %}
+<ul class="legend" aria-label="Rating colours">
+  {% for r in RATINGS %}<li><i class="m r{{ loop.index0 }}">{{ rating_code(r) }}</i>{{ r }}</li>{% endfor %}
+</ul>
+{% endmacro %}

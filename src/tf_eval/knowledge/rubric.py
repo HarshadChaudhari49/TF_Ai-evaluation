@@ -10,7 +10,8 @@ from pydantic import BaseModel, field_validator, model_validator
 
 from tf_eval.settings import CONFIG_DIR
 
-RUBRIC_DIR = CONFIG_DIR / "rubrics"
+RUBRIC_SET = "v2"  # config/rubrics/<set>/; v1 is the earlier official-question set, kept for reference
+RUBRIC_DIR = CONFIG_DIR / "rubrics" / RUBRIC_SET
 
 # The official five-level scale, best to worst. Do not add levels or scores.
 RATINGS = ("Outstanding", "Very Good", "Good", "Needs Improvement", "Incomplete")
@@ -22,7 +23,10 @@ class Question(BaseModel):
     number: str  # numbering as printed in the official rubric
     area: str
     question: str  # exact official wording
-    considerations: list[str]
+    considerations: list[str]  # what to look for in the submission
+    stronger: str = ""  # what stronger performance looks like
+    common_gaps: str = ""  # typical weaknesses to check
+    original_number: str = ""  # number in the source rubric, when questions were renumbered after one was dropped
 
     @field_validator("considerations")
     @classmethod
@@ -41,6 +45,9 @@ class Rubric(BaseModel):
     has_status: bool  # True: this project produces an Accept/Resubmit decision for the assignment
     status_is_official: bool = True  # False: the platform form has no such field; the decision is advisory
     accept_min_good_or_above: int | None
+    learning_objective: str = ""
+    deliverables: list[str] = []
+    excluded_criteria: list[dict[str, str]] = []  # in the source rubric but deliberately not rated here
     questions: list[Question]
 
     @model_validator(mode="after")

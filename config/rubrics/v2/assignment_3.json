@@ -1,0 +1,84 @@
+{
+  "assignment": 3,
+  "title": "Synthesizing Research - Persona, Pain Points & User Journey",
+  "subtitle": "Session 3: Synthesizing Research",
+  "evaluation_type": "Mentor Review - Submission",
+  "individual": false,
+  "has_status": true,
+  "status_is_official": true,
+  "accept_min_good_or_above": 3,
+  "learning_objective": "Synthesize earlier research into a research-grounded persona, identify meaningful pain points, map the user journey and define the actual user problem without jumping to a solution.",
+  "deliverables": [
+    "Create one key user persona related to the selected problem.",
+    "Describe the user context, goals, needs, motivations, behaviours and problem-related pain points.",
+    "Map the user journey from the relevant starting situation to the outcome, including stages, actions, thoughts, emotions and challenges.",
+    "Identify specific pain points at relevant stages and derive improvement opportunities.",
+    "Write a focused, research-based and solution-neutral problem definition."
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "number": "1",
+      "area": "User Persona Clarity",
+      "question": "How clearly has the student identified and described the target user, including their goals, needs, behaviours and pain points?",
+      "considerations": [
+        "Target user",
+        "relevance to selected problem",
+        "context/background",
+        "specific goals and needs",
+        "behaviours/habits",
+        "pain points",
+        "more than demographic details"
+      ],
+      "stronger": "The persona is specific and useful for design decisions, with goals, behaviours and pain points linked to the problem.",
+      "common_gaps": "Persona is generic, demographic-only, overly fictional or does not explain why this user is affected."
+    },
+    {
+      "id": "q2",
+      "number": "2",
+      "area": "User Understanding & Empathy",
+      "question": "How well does the persona reflect the user's real challenges, context and experiences related to the selected problem statement?",
+      "considerations": [
+        "Link to Assignment 1-2 research",
+        "participant statements and observations",
+        "user motivations/expectations",
+        "consistency with earlier evidence",
+        "assumptions labelled"
+      ],
+      "stronger": "The persona reflects actual user experiences and preserves the important context and insights from prior research.",
+      "common_gaps": "Persona characteristics are unsupported, contradict prior research without explanation, or describe a hypothetical user disconnected from the evidence."
+    },
+    {
+      "id": "q3",
+      "number": "3",
+      "area": "User Journey Mapping",
+      "question": "How effectively has the student mapped the user's journey, including stages, actions, emotions, challenges and pain points?",
+      "considerations": [
+        "Logical sequence of stages",
+        "user actions at each stage",
+        "thoughts/emotions",
+        "challenges",
+        "beginning-to-end experience",
+        "transitions"
+      ],
+      "stronger": "The map communicates a coherent, realistic end-to-end experience, not just a list of activities.",
+      "common_gaps": "Stages are missing or out of order; only actions are shown; emotions and challenges are absent or unsupported; journey is incomplete."
+    },
+    {
+      "id": "q4",
+      "number": "4",
+      "area": "Pain Point Identification",
+      "question": "How well has the student identified meaningful pain points and opportunities for improvement throughout the user journey?",
+      "considerations": [
+        "Specific friction points tied to journey stages",
+        "actual user difficulty",
+        "causes where known",
+        "significance",
+        "opportunity derived from pain point"
+      ],
+      "stronger": "Pain points are concrete, important and traceable to user evidence; opportunities follow logically from them.",
+      "common_gaps": "Generic statements such as \"user is unhappy\"; no stage/context; pain points are assumed; solutions are listed without a link to the difficulty."
+    }
+  ],
+  "excluded_criteria": []
+}

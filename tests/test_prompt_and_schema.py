@@ -41,10 +41,11 @@ def test_task_contains_all_questions_and_problem():
     assert "Individual work" not in task
 
 
-def test_my_idea_and_individual_hints():
+def test_my_idea_hint_and_assignment_2_is_judged_as_team_work():
     task = build_task(load_rubric(2), ProblemContext("66e8", '"My Idea"'), "T")
     assert "team-defined idea" in task
-    assert "Individual work" in task and "advisory" in task and "at least 3 of 5" in task
+    assert "Individual work" not in task  # Assignment 2 is team work (owner, 24 Dec)
+    assert "advisory" not in task and "at least 3 of 5" in task  # A2 form has a status field
 
 
 def test_result_must_match_rubric():
@@ -59,14 +60,21 @@ def test_result_must_match_rubric():
         check_against_rubric(result(r2, criteria=result(r2).criteria[:4]), r2)
 
 
-def test_schema_rejects_bad_labels_and_remarks():
+def test_schema_rejects_bad_labels_and_ignores_an_old_remark():
     r = load_rubric(1)
     with pytest.raises(ValidationError):
         result(r, criteria=[{"id": "q1", "rating": "Improvement", "evidence": "abc", "reasoning": "abc"}])
-    with pytest.raises(ValidationError):
-        result(r, remark="Good")
+    assert not hasattr(result(r, remark="Good start"), "remark")  # an old saved result with a remark still loads; it is dropped
 
 
 def test_prompt_does_not_forbid_solutions_the_rubric_asks_for():
     text = load_system_prompt()
     assert "never a fault" in text and "do not reward or suggest solutions" not in text
+
+
+def test_retry_waits_are_short_for_hiccups_and_long_when_the_provider_is_busy():
+    from tf_eval.evaluation.gemini import retry_wait_seconds
+
+    assert [retry_wait_seconds(a, "ConnectError: getaddrinfo failed") for a in (1, 2, 3)] == [2, 4, 8]
+    for text in ("ClientError: 429 RESOURCE_EXHAUSTED. You exceeded your current quota", "ServerError: 503 UNAVAILABLE"):
+        assert [retry_wait_seconds(a, text) for a in (1, 2, 3, 4, 5, 6)] == [10, 20, 40, 60, 60, 60]  # never more than a minute

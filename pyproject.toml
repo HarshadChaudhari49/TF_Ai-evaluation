@@ -17,6 +17,9 @@ dependencies = [
 [project.optional-dependencies]
 ai = ["google-genai"]
 pdf = ["pymupdf"]
+bank = ["python-docx"]
+openai = ["openai"]
+web = ["flask"]
 dev = ["pytest"]
 
 [tool.setuptools.packages.find]

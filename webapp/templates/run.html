@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Run{% endblock %}
+{% block body %}
+<h1>Run an evaluation</h1>
+
+{% if not t %}
+<div class="empty"><p>Load a submissions file before starting a run.</p><a class="btn primary" href="{{ url_for('data') }}">Go to Data in</a></div>
+{% else %}
+
+<section id="live" class="live-panel" hidden>
+  <div class="live-head">
+    <h2 id="live-title">Run in progress</h2>
+    <button class="btn danger" id="stop" type="button">Stop after current submissions</button>
+  </div>
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="bar-fill"></div></div>
+  <p id="live-line" class="live-line"></p>
+  <dl class="tally">
+    <div><dt>Evaluated</dt><dd id="t-eval">0</dd></div>
+    <div><dt>Reused</dt><dd id="t-cached">0</dd></div>
+    <div><dt>Skipped</dt><dd id="t-skip">0</dd></div>
+    <div><dt>Failed</dt><dd id="t-fail">0</dd></div>
+    <div><dt>Cost so far</dt><dd id="t-cost">₹0</dd></div>
+    <div><dt>Time</dt><dd id="t-time">0s</dd></div>
+  </dl>
+  <div id="problems-wrap" hidden>
+    <h3>What did not work</h3>
+    <ul id="problems" class="problems"></ul>
+  </div>
+  <details class="soft"><summary>Activity</summary><ul id="log" class="log"></ul></details>
+</section>
+
+<form id="run-form" class="panel" autocomplete="off">
+  <fieldset>
+    <legend>Which assignments</legend>
+    <div class="choices">
+    {% for a, n in counts.items() %}
+      <label class="choice"><input type="checkbox" name="assignment" value="{{ a }}" checked> Assignment {{ a }} <small>{{ n }} ready</small></label>
+    {% endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Which models</legend>
+    <div class="choices">
+    {% for m in models %}
+      <label class="choice"><input type="checkbox" name="model" value="{{ m }}" {% if keys[m] %}checked{% endif %}> {{ short_model(m) }}
+        <small>{{ m }}{% if not keys[m] %} · no API key{% endif %}</small></label>
+    {% endfor %}
+    </div>
+  </fieldset>
+
+  <div class="row">
+    <label>How many per assignment
+      <input type="number" name="per_assignment" min="0" placeholder="All" inputmode="numeric">
+      <small>Leave empty to run everything.</small></label>
+    <label>Submissions at a time
+      <input type="number" name="workers" min="1" max="8" value="2" inputmode="numeric">
+      <small>2 stays inside Gemini's per-minute limit.</small></label>
+  </div>
+
+  <label class="choice"><input type="checkbox" name="force" value="1"> Evaluate again even if a result already exists
+    <small>Costs money. Without this, saved results are reused.</small></label>
+
+  <div class="estimate" id="estimate" aria-live="polite"><p class="muted">Choose assignments and models to see the cost first.</p></div>
+
+  <div class="actions">
+    <button class="btn primary" id="start" type="button">Start run</button>
+    <span id="start-error" class="error-text" role="alert"></span>
+  </div>
+</form>
+
+{% if history %}
+<section>
+  <h2>Earlier runs this session</h2>
+  <table class="plain">
+    <thead><tr><th>Started</th><th>Models</th><th class="num">Evaluated</th><th class="num">Reused</th><th class="num">Skipped</th><th class="num">Failed</th><th>Ended</th></tr></thead>
+    <tbody>{% for j in history %}
+      <tr><td>{{ j.id }}</td><td>{{ j.models|map('short_model')|join(', ') }}</td><td class="num">{{ j.evaluated }}</td><td class="num">{{ j.cached }}</td>
+          <td class="num">{{ j.skipped }}</td><td class="num">{{ j.failed }}</td><td>{{ {'done':'Finished','stopped':'Stopped','error':'Error'}.get(j.state, j.state) }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}
+{% block script %}<script src="{{ url_for('static', filename='run.js') }}"></script>{% endblock %}
